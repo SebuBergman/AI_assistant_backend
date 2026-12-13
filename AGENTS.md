@@ -1,6 +1,6 @@
 # AI Assistant — backend
 
-FastAPI service: streaming multi-model LLM generation (OpenAI, Anthropic, DeepSeek), tool calling (Tavily search, OpenWeather), hybrid RAG over uploaded PDFs, email rewriting, chat-title generation. Consumed by `../AI_assistant_frontend`.
+FastAPI service: streaming multi-model LLM generation (OpenAI, Anthropic, DeepSeek), tool calling (Tavily search, OpenWeather, MCP servers), hybrid RAG over uploaded PDFs, email rewriting, chat-title generation. Consumed by `../AI_assistant_frontend`.
 
 ## Stack
 
@@ -8,6 +8,7 @@ FastAPI service: streaming multi-model LLM generation (OpenAI, Anthropic, DeepSe
 - FastAPI + uvicorn, Pydantic v2
 - LangChain (`langchain-openai`, `langchain-anthropic`, `langchain-milvus`), tiktoken, rank-bm25
 - Zilliz Cloud / Milvus via `pymilvus` (pinned `<3`). Embeddings: `text-embedding-3-small`, 1536 dims
+- MCP: `mcp` + `langchain-mcp-adapters`. Local MCP servers run over stdio and their tools are exposed to the LLM as LangChain tools
 - boto3 (S3 for PDFs). asyncpg + `redis.asyncio` exist but are **disabled** (`USE_BACKEND_POOLS = False` in `app/db/database.py`)
 
 ## Commands
@@ -32,15 +33,17 @@ FastAPI service: streaming multi-model LLM generation (OpenAI, Anthropic, DeepSe
 | Path | Role |
 |---|---|
 | `main.py` | Entry point: `app = create_app()` |
-| `app/__init__.py` | App factory, CORS, router mounting (**source of truth for URL prefixes**) |
+| `app/__init__.py` | App factory, CORS, router mounting (**source of truth for URL prefixes**), `lifespan` (starts/stops MCP sessions) |
 | `app/config.py` | Env loading, `milvus_client`, `embeddings`, `UPLOAD_PATH` |
 | `app/dependencies.py` | Shared clients: `openai_client`, `deepseek_client`, `anthropic_client`, `llm`, `vectorstore`, `s3_client` |
 | `app/assistants/` | `ai_assistant.py` (LLM dispatch + streaming), `email_assistant.py`, `chat_title.py` (has its own router) |
 | `app/routers/` | HTTP endpoints, see table below |
-| `app/db/database.py` | Milvus collections/schemas, query cache, (disabled) Postgres/Redis pools, `lifespan` |
+| `app/db/database.py` | Milvus collections/schemas, query cache, (disabled) Postgres/Redis pools |
 | `app/db/vectorstore_manager.py`, `S3_bucket.py` | LangChain Milvus vectorstore, S3 upload/delete |
 | `app/rag/rag_search.py`, `app/utils/rag_helpers.py` | Hybrid BM25 keyword + vector search (`alpha` weights vector vs keyword) |
-| `app/tools/tools.py` | Tool definitions + `is_tool_supported(model)` |
+| `app/tools/tools.py` | Tool definitions, `get_all_tools()` (static + MCP), `is_tool_supported(model)` |
+| `app/mcp/client.py` | `mcp_client` (`MCPClientManager`): connects to the servers listed in `initialize()` |
+| `app/mcp/servers/` | Local MCP servers (e.g. `math_server.py`, FastMCP). Register a new one in `client.py`'s `servers` dict |
 | `app/data/data.py`, `system_prompts_data.py` | Model catalogue and system prompts |
 | `app/utils/file_helpers.py` | PDF upload router |
 | `tests/` | pytest suite (route table, `/health`, pure helpers) |
