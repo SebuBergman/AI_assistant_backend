@@ -1,8 +1,19 @@
 
 from datetime import datetime
+
 from fastapi import APIRouter, HTTPException
 
-from app.db.database import MILVUS_COLLECTION_NAME, PDF_COLLECTION, QUERY_CACHE_COLLECTION, build_embeddings_schema, build_pdf_metadata_schema, build_query_cache_schema, get_milvus_collection_stats, milvus_client
+from app.db.database import (
+    MILVUS_COLLECTION_NAME,
+    PDF_COLLECTION,
+    QUERY_CACHE_COLLECTION,
+    build_embeddings_schema,
+    build_pdf_metadata_schema,
+    build_query_cache_schema,
+    get_milvus_collection_stats,
+    milvus_client,
+)
+
 router = APIRouter()
 
 @router.get("/stats", tags=["Milvus"])
@@ -18,7 +29,7 @@ def milvus_stats():
 def get_collection_schema():
     """Get the current collection schema to verify it's correct"""
     try:
-        from db.database import milvus_client, MILVUS_COLLECTION_NAME
+        from db.database import MILVUS_COLLECTION_NAME, milvus_client
         
         if MILVUS_COLLECTION_NAME not in milvus_client.list_collections():
             return {

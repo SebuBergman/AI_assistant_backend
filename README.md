@@ -38,72 +38,29 @@ git clone https://github.com/your-username/AI_assistant_backend.git
 cd backend-repo
 ```
 
-### 2. Create virtual environment
+### 2. Install dependencies
+`pyproject.toml` + `uv.lock` are the source of truth. This creates `.venv` and installs runtime + dev deps (pytest, ruff):
 ```bash
-uv venv
+uv sync
 ```
 
-### 3. Install dependencies
+### 3. Environment variables
+Copy `.env-template` to `.env` and replace every `<placeholder>` with real credentials:
 ```bash
-uv pip install -r requirements.txt
+cp .env-template .env
 ```
+Required: LLM provider keys, Tavily + OpenWeather keys, Zilliz Cloud URI/token and collection names, AWS S3 credentials.
+The Postgres/Redis block is optional and only used when `USE_BACKEND_POOLS = True` in `app/db/database.py`.
 
-### 4. Environment variables
-Create a `.env` file based on `.env-template`:
-
-# Copy everything from .env-template and fill in your credentials
-```
-# API key for Tavily service (Web search)
-TAVILY_API_KEY=<your-key>
-# API keys for AI services
-OPENAI_API_KEY=<your-key>
-ANTHROPIC_API_KEY=<your-key>
-DEEPSEEK_API_KEY=<your-key>
-
-# Zilliz cloud config
-ZILLIZ_CLOUD_URI=<public-endpoint>
-ZILLIZ_CLOUD_TOKEN=<your-token>
-EMBEDDING_DIM=<embedding-dimension (1536 for current setup)>
-
-# Cluster and collection names
-DATABASE_NAME=<cluster-name>
-UPLOAD_PATH=<name-of-local-upload-directory (e.g. "./data")>
-QUERY_CACHE_COLLECTION_NAME=<query-cache collection name>
-EMBEDDINGS_COLLECTION_NAME=<embeddings collection name>
-PDFS_COLLECTION_NAME=<pdf collection name>
-
-# AWS S3 Configuration
-AWS_ACCESS_KEY_ID=<your-key>
-AWS_SECRET_ACCESS_KEY=<your-key>
-AWS_REGION=<your-region>
-S3_BUCKET_NAME=<bucket-name>
-...
-```
-
-**Steps**
-1. Create `.env` file in the root  
-2. Copy values from `.env-template`  
-3. Replace `<placeholder>` with your real credentials  
+> A Zilliz **free serverless cluster is suspended after inactivity**. If startup fails with
+> `Fail connecting to server ... illegal connection params or server unavailable`, resume the cluster in the Zilliz console.
 
 ---
 
-### 5. Create local folder
-Windows / Linux / macOS:
-```powershell
-mkdir <UPLOAD_PATH>
-```
-
-### 6. Run locally
-Windows:
-```powershell
-.venv\Scripts\activate
-uvicorn main:app --reload
-```
-
-Linux / macOS:
-```powershell
-source .venv/bin/activate
-uvicorn main:app --reload
+### 4. Run locally
+The upload folder (`UPLOAD_PATH`, default `./data`) is created automatically on startup.
+```bash
+uv run uvicorn main:app --reload
 ```
 
 ## Or run with wsl
@@ -126,80 +83,38 @@ docker run --env-file .env -p 8000:8000 assistant_backend
 
 ---
 
+## 🧪 Tests & lint
+```bash
+uv run python -m pytest     # offline: Milvus/Zilliz clients are mocked in tests/conftest.py
+uv run python -m ruff check .
+```
+
+---
+
 ## 📡 API Endpoints
+Interactive docs: `http://localhost:8000/docs`. Prefixes are set in `app/__init__.py`.
 
-### **Email Assistant**
-#### `POST /email_assistant`
-Rewrite or generate email text based on user prompt.
-
----
-
-### **Unified Generator**
-#### `POST /api/generate`
-- Streamed response generation  
-- Select from **13 LLM models**  
-- Adjustable temperature  
-- Optional **RAG**:  
-  - Keyword (optional) + vector hybrid search  
-  - Uses embedded PDFs  
-  - Upload and choose PDF sources  
-
----
-
-### **Vector Database**
-#### `POST /query`
-Query embedding db via hybrid search (keyword (optional) + vector).
-
----
-
-### **Model Management**
-#### `GET /api/models`
-List available LLM models.
-
-#### `GET /api/tools/{model_name}`
-Check if the chosen model supports **tool calling**.
-
----
-
-### **PDF Embeddings**
-#### `POST /upload`
-Upload & embed a PDF.
-
-#### `GET /fetch_pdfs`
-Retrieve list of available PDFs.
-
----
-
-### **Caching System**
-#### `/cache/stats`
-Cache statistics
-
-#### `/cache/clear_old`
-Clear expired cache entries (older than 30 days)
-
-#### `/cache/clear_all`
-Clear all cached content
-
-#### `/cache/entries`
-List all cached entries
-
----
-
-### **System Utilities**
-#### `/clear_all`
-Remove:
-- embeddings  
-- PDFs  
-- S3 content  
-
-#### `/milvus/stats`
-See Milvus/Zilliz collection stats.
-
-#### `/milvus/schema`
-View & verify current Milvus collection schema.
-
-#### `/health`
-Health check endpoint.
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/` | API info + endpoint overview |
+| GET | `/health` | Milvus/Zilliz connection + collection stats |
+| POST | `/api/chats/generate` | Streamed (SSE) generation across 13 models, optional hybrid RAG (`ragEnabled`, `file_name`, `keyword`, `alpha`) |
+| GET | `/api/chats/models` | List available models |
+| GET | `/api/chats/tools/{model_name}` | Whether a model supports tool calling |
+| POST | `/chat/title` | Generate a chat title |
+| POST | `/email/email_assistant` | Rewrite or generate email text |
+| POST | `/files/upload` | Upload, chunk and embed a PDF (stored in S3 + Milvus) |
+| GET | `/rag/fetch_documents` | List embedded PDFs |
+| POST | `/rag/query` | Hybrid search (keyword + vector) over embeddings |
+| POST | `/rag/delete_document` | Delete one PDF and its embeddings |
+| POST | `/rag/clear_all` | ⚠️ Delete all embeddings, PDFs and S3 content |
+| GET | `/cache/stats` | Query-cache statistics |
+| POST | `/cache/clear_old` | Clear cache entries older than 30 days |
+| POST | `/cache/clear_all` | ⚠️ Clear the whole query cache |
+| GET | `/cache/entries` | List cached entries |
+| GET | `/milvus/stats` | Collection statistics |
+| GET | `/milvus/schema` | View & verify collection schema |
+| POST | `/milvus/recreate` | ⚠️ Drop and recreate collections |
 
 ---
 
@@ -213,7 +128,8 @@ All sensitive authentication keys go there (rename to .env to not accidentally u
 - Structured and modular FastAPI architecture  
 - Ready for Dockerization  
 - Integrates directly with the frontend for streaming AI responses
-- Create requirements.txt with command: uv pip freeze > requirements.txt
+- `requirements.txt` (used by the Dockerfile) is generated from the lockfile — after changing dependencies run:
+  `uv export --no-dev --no-hashes --no-emit-project --no-header --no-annotate -o requirements.txt`
 
 ---
 

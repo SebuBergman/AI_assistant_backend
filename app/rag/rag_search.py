@@ -1,10 +1,10 @@
 import re
+from typing import Dict, List
 
-from typing import List, Dict
 from rank_bm25 import BM25Okapi
 
+from app.db.database import MILVUS_COLLECTION_NAME, milvus_client
 from app.db.vectorstore_manager import get_vectorstore
-from app.db.database import milvus_client, MILVUS_COLLECTION_NAME
 
 _WORD = re.compile(r"\w+")
 

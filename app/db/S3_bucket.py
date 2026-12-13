@@ -1,7 +1,8 @@
 import os
-from dotenv import load_dotenv
+
 import boto3
 from botocore.exceptions import NoCredentialsError
+from dotenv import load_dotenv
 
 load_dotenv()
 
