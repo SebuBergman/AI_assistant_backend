@@ -1,29 +1,26 @@
 from typing import Any, Dict, List
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.db.database import (
-    delete_document_embeddings,
-    delete_pdf_metadata,
-    get_pdf_metadata,
-    clear_cache_entries,
-    store_query_result,
-    find_similar_cached_query,
     clear_all_embeddings,
     clear_all_pdfs,
+    clear_cache_entries,
+    delete_document_embeddings,
+    delete_pdf_metadata,
+    find_similar_cached_query,
+    get_pdf_metadata,
+    store_query_result,
 )
-from app.db.S3_bucket import delete_s3_file, delete_all_s3_files
-from app.rag.rag_search import (
-    vector_search,
-    keyword_search,
-    hybrid_search,
-)
-from app.db.vectorstore_manager import (
-    get_vectorstore, 
-    embeddings, 
-    reset_vectorstore
-)
+from app.db.S3_bucket import delete_all_s3_files, delete_s3_file
+from app.db.vectorstore_manager import embeddings, get_vectorstore, reset_vectorstore
 from app.dependencies import llm
+from app.rag.rag_search import (
+    hybrid_search,
+    keyword_search,
+    vector_search,
+)
 
 router = APIRouter()
 

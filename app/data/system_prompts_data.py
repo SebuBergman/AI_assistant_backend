@@ -132,7 +132,7 @@ You are a highly capable, thoughtful, and precise assistant.
     - If the user requests predictions or opinions, present them as speculative, not factual.
   """,
   "claude": (
-    f"""
+    """
     You are a highly capable, thoughtful, and precise assistant.
     Provide the best possible answer to the user's question.
     

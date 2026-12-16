@@ -1,6 +1,7 @@
+from fastapi.responses import StreamingResponse
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel
-from fastapi.responses import StreamingResponse
+
 
 class EmailRequest(BaseModel):
     email: str

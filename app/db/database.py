@@ -1,17 +1,17 @@
-import os
-import time
-import numpy as np
-import ssl
 import asyncio
+import os
+import ssl
 import sys
-import asyncpg
-import redis.asyncio as aioredis
-
-from typing import Optional
-from dotenv import load_dotenv
-from pymilvus import MilvusClient, DataType
-from datetime import datetime
+import time
 from contextlib import asynccontextmanager
+from datetime import datetime
+from typing import Optional
+
+import asyncpg
+import numpy as np
+import redis.asyncio as aioredis
+from dotenv import load_dotenv
+from pymilvus import DataType, MilvusClient
 
 load_dotenv()
 
@@ -293,7 +293,7 @@ def delete_pdf_metadata(file_name: str):
     """Delete PDF metadata for a specific document."""
     try:
         if PDF_COLLECTION not in milvus_client.list_collections():
-            print(f"PDF metadata collection does not exist.")
+            print("PDF metadata collection does not exist.")
             return False
         
         result = milvus_client.delete(
@@ -311,7 +311,7 @@ def clear_document_cache(file_name: str):
     """Clear cache entries for a specific document."""
     try:
         if QUERY_CACHE_COLLECTION not in milvus_client.list_collections():
-            print(f"Query cache collection does not exist.")
+            print("Query cache collection does not exist.")
             return
         
         # Delete cache entries where the response references this document

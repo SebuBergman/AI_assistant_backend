@@ -1,10 +1,9 @@
 import os
 
-from langchain_milvus import Milvus
 from dotenv import load_dotenv
+from langchain_milvus import Milvus
 
 from app.config import embeddings
-
 
 load_dotenv()
 
@@ -43,7 +42,7 @@ def get_vectorstore():
     
     if vectorstore is None:
         try:
-            print(f"Initializing vectorstore connection to Zilliz Cloud...")
+            print("Initializing vectorstore connection to Zilliz Cloud...")
             print(f"Collection: {COLLECTION_NAME}")
             print(f"URI: {ZILLIZ_CLOUD_URI[:50]}...")
             
@@ -59,11 +58,11 @@ def get_vectorstore():
                 auto_id=True,  # Use auto-generated IDs
             )
             
-            print(f"✓ Vectorstore initialized successfully")
+            print("✓ Vectorstore initialized successfully")
             
         except Exception as e:
             print(f"✗ Error initializing vectorstore: {e}")
-            print(f"Connection details:")
+            print("Connection details:")
             print(f"  - URI: {ZILLIZ_CLOUD_URI[:50]}...")
             print(f"  - Collection: {COLLECTION_NAME}")
             print(f"  - Token: {'*' * 20}")

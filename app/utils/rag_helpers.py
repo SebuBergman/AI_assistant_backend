@@ -1,6 +1,7 @@
 from app.db.database import find_similar_cached_query
-from app.db.vectorstore_manager import get_vectorstore, embeddings
+from app.db.vectorstore_manager import embeddings, get_vectorstore
 from app.rag.rag_search import hybrid_search, keyword_search, vector_search
+
 
 def get_rag_context(question: str, file_name: str = "", keyword: str = "", 
                     cached: bool = False, alpha: float = 0.7):

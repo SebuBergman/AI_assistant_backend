@@ -1,11 +1,9 @@
 import os
-import tiktoken
 
+import tiktoken
 from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
 from pymilvus import MilvusClient
-
-from app.db.database import lifespan
 
 load_dotenv()
 
@@ -18,7 +16,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 
-UPLOAD_PATH = "./data"
+UPLOAD_PATH = os.getenv("UPLOAD_PATH", "./data")
 os.makedirs(UPLOAD_PATH, exist_ok=True)
 
 # Zilliz Cloud / Milvus config

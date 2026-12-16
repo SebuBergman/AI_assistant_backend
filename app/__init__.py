@@ -3,10 +3,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.mcp.client import mcp_client
 
-from app.utils import file_helpers
-from .routers import chat, email, rag, cache, milvus
-from .config import lifespan, APP_NAME, APP_DESCRIPTION, APP_VERSION
 from app.assistants.chat_title import router as chat_title_router
+from app.utils import file_helpers
+
+from .config import APP_DESCRIPTION, APP_NAME, APP_VERSION
+from .routers import cache, chat, email, general, milvus, rag
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -34,6 +36,7 @@ def create_app() -> FastAPI:
     )
 
     # Include routers
+    app.include_router(general.router)
     app.include_router(chat.router, prefix="/api/chats", tags=["Chats"])
     app.include_router(email.router, prefix="/email", tags=["Email"])
     app.include_router(rag.router, prefix="/rag", tags=["RAG"])

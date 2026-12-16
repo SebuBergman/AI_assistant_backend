@@ -1,10 +1,11 @@
-import boto3
 import os
-from openai import OpenAI
+
+import boto3
 from anthropic import Anthropic
 from langchain_openai import ChatOpenAI
-from app.config import OPENAI_API_KEY, DEEPSEEK_API_KEY, ANTHROPIC_API_KEY
+from openai import OpenAI
 
+from app.config import ANTHROPIC_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY
 from app.db.vectorstore_manager import get_vectorstore
 
 # Clients
