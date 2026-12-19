@@ -1,17 +1,16 @@
 import os
-import tiktoken
-
 from datetime import datetime
 from uuid import uuid4
-from fastapi import APIRouter, HTTPException, UploadFile, File
+
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_community.vectorstores import Milvus
+from langchain_milvus import Milvus
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.config import _TOKEN_ENCODER, UPLOAD_PATH
-from app.db.S3_bucket import upload_to_s3
 from app.db.database import insert_pdf_metadata
-from app.db.vectorstore_manager import COLLECTION_NAME, MILVUS_CONNECTION, get_vectorstore, embeddings
+from app.db.S3_bucket import upload_to_s3
+from app.db.vectorstore_manager import COLLECTION_NAME, MILVUS_CONNECTION, embeddings, get_vectorstore
 
 router = APIRouter()
 
@@ -83,7 +82,6 @@ async def upload_pdf(file: UploadFile = File(...)):
         # Get or initialize vectorstore
         vs = get_vectorstore()
         if vs is None:
-            from db.vectorstore_manager import vectorstore
             vs = Milvus(
                 embedding_function=embeddings,
                 collection_name=COLLECTION_NAME,
@@ -91,7 +89,6 @@ async def upload_pdf(file: UploadFile = File(...)):
                 consistency_level="Strong",
                 auto_id=True,
             )
-            vectorstore = vs
 
         # Add documents to vectorstore
         print(f"Adding {len(splits)} documents to vectorstore...")

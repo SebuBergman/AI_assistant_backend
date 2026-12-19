@@ -1,13 +1,13 @@
 import json
-import tiktoken
 
+import tiktoken
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from app.dependencies import openai_client, deepseek_client, anthropic_client
+from app.assistants.ai_assistant import AI_Request, ask_ai
+from app.dependencies import anthropic_client, deepseek_client, openai_client
 from app.tools.tools import is_tool_supported
-from app.assistants.ai_assistant import ask_ai, AI_Request
 from app.utils.rag_helpers import get_rag_context
 
 router = APIRouter()
