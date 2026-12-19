@@ -19,6 +19,5 @@ myvenv
 
 supabase-ca.pem
 /data/
-# Claude Code: personal settings and non-shareable skills
+# Claude Code: personal settings
 .claude/settings.local.json
-.claude/skills/brand-guidelines/
